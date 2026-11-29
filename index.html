@@ -4,9 +4,344 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kheti Buddhi — Study Planner | BSc Agriculture, BAYTU</title>
-<link rel="stylesheet" href="styles.css">
+<style>
+/* ============ THEME TOKENS ============ */
+:root{
+  --c1:#4C9A2A; --c1d:#3A7A1D; --c2:#E8A33D; --c3:#3B7FBF; --c4:#C2453B;
+  --c5:#8B5FBF; --c6:#2FA39B;
+  --bg:#F4F7F0; --bg2:#EAF0E2; --card:#FFFFFF; --card2:#FBFCF8;
+  --tx:#1E2A1C; --tx2:#5A6B55; --tx3:#8C9A87; --line:#E1E8D8;
+  --sh:0 1px 2px rgba(28,45,24,.05), 0 6px 18px rgba(28,45,24,.06);
+  --sh2:0 2px 6px rgba(28,45,24,.08), 0 14px 34px rgba(28,45,24,.09);
+  --r:16px; --r2:12px; --r3:9px;
+  --sb:268px;
+  --ch:color-mix(in srgb, var(--c1) 100%, transparent);
+  --grid:rgba(0,0,0,.06);
+}
+html[data-theme="dark"]{
+  --c1:#7DC24A; --c1d:#6AAC3C; --c2:#F0B85C; --c3:#63A9E0; --c4:#E56A5E;
+  --c5:#A884DB; --c6:#48C4BB;
+  --bg:#11180F; --bg2:#182213; --card:#1B2416; --card2:#212C1B;
+  --tx:#E8F0E2; --tx2:#A8B8A0; --tx3:#7A8B72; --line:#2C3A25;
+  --sh:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --sh2:0 2px 6px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.34);
+  --grid:rgba(255,255,255,.07);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,'Noto Sans Devanagari','Mangal',sans-serif;
+  background:var(--bg); color:var(--tx); font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  transition:background .35s ease,color .35s ease;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em}
+
+.app{display:flex;min-height:100vh}
+
+/* ============ SIDEBAR ============ */
+.side{
+  width:var(--sb);flex:0 0 var(--sb);position:sticky;top:0;height:100vh;
+  background:var(--card);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;z-index:20;
+  transition:background .35s ease,border-color .35s ease;
+}
+.brand{display:flex;gap:11px;align-items:center;padding:20px 18px 16px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--c1),var(--c6));
+  display:grid;place-items:center;flex:0 0 auto;box-shadow:0 3px 10px rgba(76,154,42,.3)}
+.logo svg{width:21px;height:21px;fill:#fff}
+.brand-t{font-size:16.5px;font-weight:700;letter-spacing:.2px}
+.brand-s{font-size:10.5px;color:var(--tx3);letter-spacing:.3px;margin-top:1px}
+.side-scroll{flex:1;overflow-y:auto;padding:0 14px 8px}
+.side-scroll::-webkit-scrollbar{width:5px}
+.side-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.side-sec{margin-bottom:20px}
+.side-lbl{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--tx3);margin:0 4px 9px}
+.prof{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:var(--r2);
+  background:var(--bg2);border:1px solid var(--line);margin-bottom:8px}
+.p-ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));
+  color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:0 0 auto}
+.p-name{font-size:13px;font-weight:700;line-height:1.25}
+.p-sub{font-size:10.5px;color:var(--tx3)}
+.p-row{display:flex;justify-content:space-between;font-size:11.5px;padding:4px 10px;color:var(--tx2)}
+.p-row b{color:var(--tx);font-weight:600}
+
+.goal{padding:9px 11px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line);margin-bottom:8px}
+.goal-top{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--tx2)}
+.goal-pct{font-weight:700;color:var(--c1)}
+.bar{height:6px;border-radius:4px;background:var(--bg2);margin:6px 0 5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--c1d),var(--c1));
+  transition:width .7s cubic-bezier(.4,0,.2,1)}
+.goal-sub{font-size:10.5px;color:var(--tx3)}
+
+.mini-tasks{list-style:none;display:flex;flex-direction:column;gap:6px}
+.mini-tasks li{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.4;
+  padding:7px 9px;border-radius:9px;background:var(--card2);border:1px solid var(--line);
+  cursor:pointer;transition:.2s}
+.mini-tasks li:hover{border-color:var(--c1);transform:translateX(2px)}
+.mini-tasks li.done{opacity:.5}
+.mini-tasks li.done .mt-t{text-decoration:line-through}
+.mini-tasks .mt-t{flex:1;min-width:0;font-size:11.5px}
+.mt-tag{flex:0 0 auto}
+.mk{width:15px;height:15px;border-radius:5px;border:1.6px solid var(--tx3);flex:0 0 auto;margin-top:1px;
+  display:grid;place-items:center;font-size:10px;color:#fff;transition:.2s}
+.mini-tasks li.done .mk{background:var(--c1);border-color:var(--c1)}
+.mt-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;flex:0 0 auto}
+.tag-study{background:color-mix(in srgb,var(--c1) 18%,transparent);color:var(--c1d)}
+.tag-college{background:color-mix(in srgb,var(--c3) 18%,transparent);color:var(--c3)}
+.tag-self{background:color-mix(in srgb,var(--c5) 18%,transparent);color:var(--c5)}
+
+.timer{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:11px;
+  padding:11px 12px;border-radius:var(--r2);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 12%,var(--card)),var(--card2));
+  border:1px solid var(--line)}
+.t-dial{position:relative;width:54px;height:54px;flex:0 0 auto}
+.t-svg{width:54px;height:54px;display:block;transform:rotate(-90deg)}
+.t-bg{fill:none;stroke:var(--bg2);stroke-width:6}
+.t-fg{fill:none;stroke:var(--c1);stroke-width:6;stroke-linecap:round;
+  stroke-dasharray:0 163.4;transition:stroke-dasharray .9s linear}
+.t-mid{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.t-time{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--tx)}
+.t-side{min-width:0}
+.t-label{font-size:10.5px;color:var(--tx2);line-height:1.35;margin-bottom:5px}
+.t-btns{display:flex;gap:5px}
+.t-b{padding:4px 9px;border:0;border-radius:7px;background:var(--c1);color:#fff;font-size:10.5px;
+  font-weight:700;cursor:pointer;transition:.2s}
+.t-b:hover{filter:brightness(1.08)}
+.t-b.ghost{background:var(--bg2);color:var(--tx2);border:1px solid var(--line)}
+
+.quote{background:linear-gradient(135deg,var(--bg2),var(--card2));border:1px solid var(--line);
+  border-radius:var(--r2);padding:11px 12px;margin-bottom:9px}
+.quote p{font-size:12px;font-style:italic;color:var(--tx2);line-height:1.55}
+.quote span{display:block;margin-top:6px;font-size:10.5px;font-weight:700;color:var(--c1)}
+.streak{display:flex;gap:11px;align-items:center;padding:10px 11px;border-radius:var(--r2);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c2) 16%,var(--card)),var(--card2));
+  border:1px solid var(--line)}
+.streak-n{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--c2),#E0713C);
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;flex:0 0 auto}
+.streak-t{font-size:12px;font-weight:700}
+.streak-s{font-size:10.5px;color:var(--tx3)}
+.side-foot{padding:12px 14px;border-top:1px solid var(--line)}
+.theme-btn{width:100%;display:flex;align-items:center;gap:9px;justify-content:center;
+  padding:9px;border-radius:var(--r3);background:var(--bg2);border:1px solid var(--line);
+  cursor:pointer;font-size:12.5px;font-weight:600;transition:.22s}
+.theme-btn:hover{border-color:var(--c1);background:var(--c1);color:#fff}
+
+/* ============ MAIN ============ */
+.main{flex:1;min-width:0;padding:22px 26px 40px;display:flex;flex-direction:column;gap:16px}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.crumb{font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--c1);margin-bottom:5px}
+.top h1{font-size:26px;letter-spacing:-.02em}
+.sub{font-size:12.5px;color:var(--tx2);margin-top:3px}
+.top-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;gap:2px;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r3)}
+.seg-b{padding:6px 13px;border:0;background:transparent;border-radius:7px;cursor:pointer;
+  font-size:12px;font-weight:600;color:var(--tx2);transition:.2s}
+.seg-b:hover{color:var(--tx)}
+.seg-b.on{background:var(--card);color:var(--c1d);box-shadow:0 1px 3px rgba(0,0,0,.09)}
+html[data-theme="dark"] .seg-b.on{color:var(--c1)}
+.datepick{display:flex;align-items:center;gap:2px;padding:3px;background:var(--bg2);
+  border:1px solid var(--line);border-radius:var(--r3)}
+.dp-b{width:26px;height:26px;border:0;background:transparent;border-radius:6px;cursor:pointer;
+  color:var(--tx2);font-size:16px;line-height:1;transition:.2s}
+.dp-b:hover{background:var(--card);color:var(--c1)}
+#rangeLbl{padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.btn-add{padding:8px 15px;border:0;border-radius:var(--r3);background:linear-gradient(135deg,var(--c1),var(--c1d));
+  color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;box-shadow:0 3px 10px rgba(76,154,42,.28);transition:.22s}
+.btn-add:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(76,154,42,.36)}
+
+/* ============ KPI ============ */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:13px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;
+  box-shadow:var(--sh);position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3.5px;background:var(--kc,var(--c1))}
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.kpi-l{font-size:11.5px;color:var(--tx2);font-weight:600}
+.kpi-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;
+  background:color-mix(in srgb,var(--kc) 15%,transparent);flex:0 0 auto}
+.kpi-v{font-size:25px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px;line-height:1}
+.kpi-v small{font-size:12.5px;font-weight:600;color:var(--tx3);margin-left:3px}
+.trend{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px}
+.trend.up{background:color-mix(in srgb,#2FA05A 16%,transparent);color:#2A8C4C}
+.trend.dn{background:color-mix(in srgb,#C2453B 16%,transparent);color:#B23E35}
+.trend.fl{background:var(--bg2);color:var(--tx3)}
+html[data-theme="dark"] .trend.up{color:#5FBE7E}
+html[data-theme="dark"] .trend.dn{color:#E58B80}
+.kpi-f{font-size:10.5px;color:var(--tx3);margin-top:6px}
+
+/* ============ CARDS ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--sh);padding:16px 17px;transition:background .35s ease,border-color .35s ease}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:13px;flex-wrap:wrap}
+.card-h h2{font-size:14.5px}
+.ch-sub{font-size:11px;color:var(--tx3);margin-top:2px}
+.lgd{display:flex;gap:12px;font-size:10.5px;color:var(--tx2)}
+.lgd span{display:flex;align-items:center;gap:5px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.sw-dash{width:13px;height:0;border-top:2px dashed var(--tx3);border-radius:0}
+.grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:13px}
+.grid-3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:13px}
+.chart{position:relative;width:100%;overflow:hidden}
+.chart svg{display:block;width:100%;overflow:hidden}
+
+.tbl-tools{display:flex;gap:7px;flex-wrap:wrap}
+.inp{padding:6px 10px;border-radius:var(--r3);border:1px solid var(--line);background:var(--card2);
+  font-size:12px;color:var(--tx);outline:none;transition:.2s}
+.inp:focus{border-color:var(--c1);box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 15%,transparent)}
+.inp.full{width:100%}
+select.inp{cursor:pointer}
+option{background:var(--card);color:var(--tx)}
+
+.tbl-wrap{overflow-x:auto;border-radius:var(--r2);border:1px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:720px}
+.tbl thead th{background:var(--bg2);text-align:left;padding:9px 11px;font-size:11px;font-weight:700;
+  color:var(--tx2);letter-spacing:.03em;white-space:nowrap;border-bottom:1px solid var(--line)}
+.tbl th.srt{cursor:pointer;user-select:none;position:relative;padding-right:20px}
+.tbl th.srt::after{content:"⇅";position:absolute;right:7px;opacity:.35;font-size:10px}
+.tbl th.srt.asc::after{content:"↑";opacity:1;color:var(--c1)}
+.tbl th.srt.desc::after{content:"↓";opacity:1;color:var(--c1)}
+.tbl tbody td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr{transition:background .15s}
+.tbl tbody tr:hover{background:var(--bg2)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.hrs{font-weight:700;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
+.pill-done{background:color-mix(in srgb,#2FA05A 16%,transparent);color:#2A8C4C}
+.pill-doing{background:color-mix(in srgb,var(--c2) 20%,transparent);color:#B07A1E}
+.pill-todo{background:var(--bg2);color:var(--tx3)}
+html[data-theme="dark"] .pill-done{color:#5FBE7E}
+html[data-theme="dark"] .pill-doing{color:#E0AE5C}
+.tbl tbody tr.fade{opacity:.42}
+.tbl-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);margin-top:9px;padding:0 2px}
+.empty{padding:26px;text-align:center;color:var(--tx3);font-size:12.5px}
+
+/* ============ PLANNER ============ */
+.planner{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+.day{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:9px;min-height:150px;
+  display:flex;flex-direction:column;gap:6px;transition:.25s}
+.day.today{border-color:var(--c1);box-shadow:0 0 0 2px color-mix(in srgb,var(--c1) 22%,transparent)}
+.day-h{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.day-n{font-size:11px;font-weight:700;color:var(--tx2)}
+.day-d{font-size:9.5px;color:var(--tx3)}
+.day.today .day-n{color:var(--c1)}
+.chk{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c1);border-radius:8px;
+  padding:6px 8px;cursor:pointer;transition:.18s;position:relative}
+.chk:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.chk.done{opacity:.5}
+.chk.done .chk-t{text-decoration:line-through}
+.chk-t{font-size:11px;line-height:1.35;font-weight:500}
+.chk-m{font-size:9px;color:var(--tx3);margin-top:2px;display:flex;gap:5px;align-items:center}
+.chk.c-college{border-left-color:var(--c3)}
+.chk.c-self{border-left-color:var(--c5)}
+.chk.c-नींद,.chk.c-neend{border-left-color:var(--c6)}
+.chk.c-खेल,.chk.c-khel{border-left-color:var(--c2)}
+.day-add{border:1px dashed var(--line);background:transparent;border-radius:7px;padding:4px;font-size:10.5px;
+  color:var(--tx3);cursor:pointer;transition:.2s;margin-top:auto}
+.day-add:hover{border-color:var(--c1);color:var(--c1)}
+
+/* ============ CHART BITS ============ */
+.axis{font-size:9.5px;fill:var(--tx3)}
+.gl{stroke:var(--grid);stroke-width:1}
+.band{transition:opacity .2s}
+.blab{font-size:10px;fill:var(--tx2);font-weight:600}
+.vlab{font-size:10.5px;fill:var(--tx);font-weight:700}
+.dlab{font-size:9.5px;fill:var(--tx3)}
+.tipg{cursor:pointer}
+.tipg:hover .band{opacity:.78}
+.arc{transition:opacity .2s,transform .3s;transform-origin:center;cursor:pointer}
+.arc:hover{opacity:.85}
+.ringbg{fill:none;stroke:var(--bg2)}
+.ringfg{fill:none;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)}
+.ringc{transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)}
+.barrow{transition:.25s}
+.barrow:hover .barv{filter:brightness(1.08)}
+.bl{font-size:10.5px;fill:var(--tx2)}
+.blv{font-size:10px;fill:var(--tx3);font-variant-numeric:tabular-nums}
+.pbar{transition:width .8s cubic-bezier(.4,0,.2,1)}
+.ptit{font-size:11px;fill:var(--tx);font-weight:600}
+.pcnt{font-size:10px;fill:var(--tx3);font-variant-numeric:tabular-nums}
+
+/* ============ TOOLTIP ============ */
+.tip-pop{position:fixed;pointer-events:none;z-index:999;background:var(--tx);color:var(--bg);
+  padding:8px 11px;border-radius:9px;font-size:11.5px;line-height:1.5;box-shadow:0 6px 22px rgba(0,0,0,.28);
+  opacity:0;transform:translateY(4px);transition:opacity .16s,transform .16s;max-width:230px}
+.tip-pop.show{opacity:1;transform:translateY(0)}
+.tip-pop b{color:var(--c1)}
+html[data-theme="dark"] .tip-pop{background:#E8F0E2;color:#11180F}
+.tip-pop .tt-t{font-weight:700;margin-bottom:2px}
+.tip-pop .tt-r{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.tip-pop .tt-r span:last-child{font-weight:700}
+
+/* ============ MODAL ============ */
+.modal{position:fixed;inset:0;background:rgba(18,30,16,.55);backdrop-filter:blur(3px);
+  display:grid;place-items:center;z-index:200;opacity:0;pointer-events:none;transition:.22s}
+.modal.open{opacity:1;pointer-events:auto}
+.modal-bx{width:min(460px,92vw);background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--sh2);transform:translateY(12px) scale(.98);transition:.24s}
+.modal.open .modal-bx{transform:none}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line)}
+.modal-h h3{font-size:15px}
+.x{width:27px;height:27px;border:0;background:var(--bg2);border-radius:7px;cursor:pointer;color:var(--tx2);transition:.2s}
+.x:hover{background:var(--c1);color:#fff}
+.modal-b{padding:16px 18px;display:flex;flex-direction:column;gap:11px}
+.modal-b label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;color:var(--tx2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.modal-f{display:flex;justify-content:flex-end;gap:9px;padding:13px 18px;border-top:1px solid var(--line)}
+.btn{padding:8px 18px;border:0;border-radius:var(--r3);background:var(--c1);color:#fff;font-weight:700;
+  font-size:12.5px;cursor:pointer;transition:.2s}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--bg2);color:var(--tx2)}
+.btn.ghost:hover{background:var(--line)}
+
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--tx3);
+  padding:6px 4px 0;border-top:1px solid var(--line)}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1180px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .planner{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:860px){
+  :root{--sb:0px}
+  .side{position:fixed;left:0;top:0;bottom:0;width:270px;transform:translateX(-100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:var(--sh2)}
+  .side.open{transform:none}
+  .menu-btn{display:grid!important}
+  .main{padding:58px 14px 34px}
+  .top h1{font-size:21px}
+  .top-l{padding-top:2px}
+  .kpi{padding:11px 12px}
+  .kpi-v{font-size:21px;margin:6px 0 2px}
+  .kpi-ic{width:26px;height:26px;font-size:12.5px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .planner{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+  .kpis{grid-template-columns:1fr}
+  .planner{grid-template-columns:1fr}
+  .top-r{width:100%}
+  .seg{flex:1}
+  .seg-b{flex:1;text-align:center;padding:6px 8px}
+}
+.menu-btn{display:none;position:fixed;left:12px;top:14px;z-index:60;width:36px;height:36px;
+  place-items:center;border-radius:10px;background:var(--card);border:1px solid var(--line);
+  cursor:pointer;box-shadow:var(--sh)}
+.menu-btn span{display:block;width:16px;height:2px;background:var(--tx);border-radius:2px;position:relative}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0;width:16px;height:2px;background:var(--tx);border-radius:2px}
+.menu-btn span::before{top:-5px}.menu-btn span::after{top:5px}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:15;opacity:0;pointer-events:none;transition:.25s}
+.backdrop.on{opacity:1;pointer-events:auto}
+@media(min-width:861px){.backdrop{display:none}}
+
+</style>
 <!-- Mobile app (PWA) settings -->
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#4C9A2A">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -307,7 +642,910 @@
 </div>
 
 <div class="tip-pop" id="tip"></div>
-<script src="app.js"></script>
+<script>
+/* =========================================================
+   खेती बुद्धि — Study Planner for BSc Agriculture, BAYTU
+   Vanilla JS. No external libraries. All data is generated
+   locally with a seeded PRNG so it looks identical every load.
+   ========================================================= */
+
+/* ---------- SEEDED RANDOM ---------- */
+let _seed = 20270315;
+function rnd(){ _seed = (_seed*1664525 + 1013904223) % 4294967296; return _seed/4294967296; }
+function pick(a){ return a[Math.floor(rnd()*a.length)]; }
+function rint(a,b){ return a + Math.floor(rnd()*(b-a+1)); }
+function rflt(a,b){ return a + rnd()*(b-a); }
+function rdec(a,b,d=1){ return +(a + rnd()*(b-a)).toFixed(d); }
+
+/* ---------- CONSTANTS ---------- */
+const SUBJECTS = [
+  {n:'वनस्पति विज्ञान', e:'Botany',           c:'var(--c1)'},
+  {n:'कृषि विज्ञान',   e:'Agronomy',          c:'var(--c2)'},
+  {n:'पौध संरक्षण',   e:'Plant Protection',  c:'var(--c4)'},
+  {n:'उद्यान विज्ञान', e:'Horticulture',      c:'var(--c3)'},
+  {n:'मृदा विज्ञान',   e:'Soil Science',      c:'var(--c6)'},
+  {n:'कृषि अर्थशास्त्र',e:'Agri Economics',    c:'var(--c5)'},
+  {n:'पशुपालन',       e:'Animal Husbandry',  c:'#B07A1E'},
+  {n:'खाद्य प्रौद्योगिकी',e:'Food Tech',      c:'#4E8FA8'}
+];
+const SUB_COLOR = {
+  'वनस्पति विज्ञान':'var(--c1)','कृषि विज्ञान':'var(--c2)','पौध संरक्षण':'var(--c4)',
+  'उद्यान विज्ञान':'var(--c3)','मृदा विज्ञान':'var(--c6)','कृषि अर्थशास्त्र':'var(--c5)',
+  'पशुपालन':'#B07A1E','खाद्य प्रौद्योगिकी':'#4E8FA8'
+};
+const DAYS = ['सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार','रविवार'];
+const DAYS_SHORT = ['सोम','मंगल','बुध','गुरु','शुक्र','शनि','रवि'];
+
+const TASKS_LIB = {
+  'वनस्पति विज्ञान':['पाठ 5 — वानस्पतिकी नोट्स','लैब: स्पष्टीकरण माइक्रोस्कोप','पत्तियों की संरचना — ड्रॉइंग','पाठ 6 — पुष्प की संरचना','स्पोर बीजाणु अध्ययन'],
+  'कृषि विज्ञान':['नीलाम आलू — उत्पादन तकनीक','फसल रोटेशन योजना बनाना','सिंचाई गणना (IW:CUE)','बीज दर और अंतराल','गेहूँ की खेती — MSP वाला प्रश्न'],
+  'पौध संरक्षण':['रोग पहचान — डाउनी मिल्ड्यू','कीट नियंत्रण (IPM) के उपाय','फफूंदनाशकों का उपयोग','कीट-रोग नियंत्रण मॉडल पेपर'],
+  'उद्यान विज्ञान':['शतावरी — प्रजातियाँ और उपज','फलों का प्रसंस्करण','पौध संरक्षण केंद्र का भ्रमण','नर्सरी प्रबंधन'],
+  'मृदा विज्ञान':['मृदा स्वास्थ्य कार्ड','pH, EC और NPK की जाँच','मृदा नमूना संग्रहण विधि','जैविक खाद बनाना (वर्मीकम्पोस्ट)'],
+  'कृषि अर्थशास्त्र':['कृषि लागत का हिसाब','MSP और बाज़ार भाव','ऋण और सब्सिडी योजनाएँ'],
+  'पशुपालन':['दुग्ध स्वास्थ्य — बुवारी वैक्सिनेशन','छोटे पशुओं का पोषण'],
+  'खाद्य प्रौद्योगिकी':['भंडारण तकनीक','खाद्य संरक्षण कानून','पैकिंग व सूखने के तरीके']
+};
+const MOODS = [
+  {t:'उत्साह', e:'😄'}, {t:'ठीक-ठाक', e:'🙂'}, {t:'थका हुआ', e:'😪'},
+  {t:'दबाव में', e:'😣'}, {t:'ऊर्जावान', e:'🔥'}
+];
+const STATUS = ['पूरा','चल रहा','बाकी'];
+const NOTES = [
+  'नोट्स पूरे किए','प्रश्नोत्तरी से revision','यार्ड में प्रैक्टिकल','फोटो लिए गए',
+  'सरपंश हुआ — कल दोहराना है','एक्साम से पहले ज़रूरी','समझ आया, टेस्ट में लिखा'
+];
+
+/* ---------- DATE HELPERS ---------- */
+const MON = ['सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार','रविवार'];
+function startOfWeek(d){ const x=new Date(d); const day=(x.getDay()+6)%7; x.setDate(x.getDate()-day); x.setHours(0,0,0,0); return x; }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function iso(d){ return d.toISOString().slice(0,10); }
+function fmtD(d){ return d.getDate()+' '+MON[(d.getDay()+6)%7]+' '+d.getFullYear(); }
+function fmtShort(d){ return d.getDate()+'/'+(d.getMonth()+1); }
+
+/* ---------- STATE ---------- */
+const state = {
+  weekOffset: 0,
+  seg: 'all',
+  planSeg: 'all',
+  sort: {k:'date', dir:'desc'},
+  q:'', fSub:'', fType:'', fStatus:'',
+  data: [],
+  tasks: [],
+  theme: localStorage.getItem('kb-theme') || 'light'
+};
+
+/* =========================================================
+   BUILD DATA
+   ========================================================= */
+function buildData(){
+  const rows=[];
+  const base = startOfWeek(new Date());
+  // 9 weeks of history
+  for(let w=8; w>=0; w--){
+    const ws = addDays(base, -7*w);
+    const loadFactor = 0.72 + (8-w)*0.035 + (w===0?0.16:0); // improving over time
+    for(let d=0; d<7; d++){
+      const date = addDays(ws, d);
+      const weekend = (d>=5);
+      const n = weekend ? rint(1,4) : rint(2,5);
+      for(let i=0;i<n;i++){
+        const subj = pick(SUBJECTS);
+        const type = weekend ? pick(['पढ़ाई','स्वयं','खेल']) : pick(['पढ़ाई','पढ़ाई','कॉलेज','स्वयं']);
+        const hrs = +(rflt(0.5,2.8)*(weekend?0.8:1)*loadFactor).toFixed(1);
+        const st = date > new Date() ? 'बाकी' : (rnd()<0.74 ? 'पूरा' : (rnd()<0.5?'चल रहा':'बाकी'));
+        rows.push({
+          id:'r'+rows.length,
+          date: iso(date), ts: date.getTime(),
+          subject: subj.n, subjectE: subj.e,
+          type, hours: Math.max(0.5, hrs),
+          mood: pick(MOODS).t,
+          status: st,
+          note: pick(NOTES)
+        });
+      }
+    }
+  }
+  // Sleep & wellness rows for the donut
+  for(let w=8; w>=0; w--){
+    const ws = addDays(base, -7*w);
+    for(let d=0; d<7; d++){
+      const date = addDays(ws, d);
+      rows.push({ id:'s'+w+d, date:iso(date), ts:date.getTime(), subject:'नींद', subjectE:'Sleep',
+        type:'नींद', hours:+(rflt(6,8.4)).toFixed(1), mood:'', status:'पूरा', note:'नींद' });
+    }
+  }
+  return rows;
+}
+
+function buildTasks(){
+  const base = startOfWeek(new Date());
+  const t=[]; let id=0;
+  const lib = {
+    'सोमवार':[
+      ['पढ़ाई','वनस्पति विज्ञान','पाठ 5 — वनस्पतिकी नोट्स',2],
+      ['कॉलेज','कॉलेज','फीस जमा / फॉर्म भरना',1],
+      ['स्वयं','स्वयं','सुबह 5:30 उठना + 30 मिनट पैदल चलना',0.5]],
+    'मंगलवार':[
+      ['पढ़ाई','कृषि विज्ञान','नीलाम आलू — उत्पादन तकनीक',2],
+      ['पढ़ाई','उद्यान विज्ञान','शतावरी — प्रजातियाँ और उपज',1.5],
+      ['स्वयं','स्वयं','नींद 7 घंटे + सोशल मीडिया बंद',0.5]],
+    'बुधवार':[
+      ['पढ़ाई','मृदा विज्ञान','मृदा स्वास्थ्य कार्ड तैयार करना',2],
+      ['कॉलेज','कॉलेज','लैब रिपोर्ट लिखना',1.5],
+      ['स्वयं','स्वयं','योग / खेल — 30 मिनट',0.5]],
+    'गुरुवार':[
+      ['पढ़ाई','पौध संरक्षण','IPM के उपाय — डाउनी मिल्ड्यू',2],
+      ['पढ़ाई','कृषि अर्थशास्त्र','कृषि लागत का हिसाब',1.5],
+      ['स्वयं','स्वयं','किसान से बातचीत / वीडियो देखना',0.5]],
+    'शुक्रवार':[
+      ['पढ़ाई','पशुपालन','दुग्ध स्वास्थ्य — बुवारी वैक्सिनेशन',1.5],
+      ['पढ़ाई','वनस्पति विज्ञान','साप्ताहिक revision — पिछला हफ़्ता',2],
+      ['कॉलेज','कॉलेज','क्लास नोट्स टाइप करना',1]],
+    'शनिवार':[
+      ['पढ़ाई','कृषि विज्ञान','मास टेस्ट — वनस्पति + कृषि विज्ञान',3],
+      ['स्वयं','स्वयं','खेल / मनोरंजन',1.5],
+      ['कॉलेज','उद्यान विज्ञान','कॉलेज में बॉटेनिकल गार्डन भ्रमण',2]],
+    'रविवार':[
+      ['पढ़ाई','खाद्य प्रौद्योगिकी','अगले हफ़्ते की तैयारी',2.5],
+      ['स्वयं','स्वयं','परिवार के साथ समय + सोच-विचार',1],
+      ['स्वयं','स्वयं','अगले हफ़्ते का प्लान बनाना',0.5]]
+  };
+  for(let w=-1; w<=1; w++){
+    for(let d=0; d<7; d++){
+      const dayName = MON[d];
+      const list = (lib[dayName]||[]);
+      list.forEach(item=>{
+        const date = addDays(base, 7*w + d);
+        t.push({id:'t'+(id++), day:d, week:w, task:item[2], type:item[0],
+          subject:item[1], hours:item[3], date:iso(date), done:false});
+      });
+    }
+  }
+  // mark some done
+  t.forEach(x=>{ if(x.week<0) x.done=true; else if(x.week===0 && x.day < new Date().getDay()) x.done = rnd()<0.7; });
+  return t;
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+state.data = buildData();
+state.tasks = buildTasks();
+document.documentElement.dataset.theme = state.theme;
+
+/* =========================================================
+   THEME
+   ========================================================= */
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(t){
+  state.theme = t;
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem('kb-theme', t);
+  document.getElementById('themeIco').textContent = t==='dark' ? '☀️' : '🌙';
+  document.getElementById('themeTxt').textContent = t==='dark' ? 'लाइट मोड' : 'डार्क मोड';
+  renderAll();
+}
+themeBtn.onclick = ()=> applyTheme(state.theme==='dark'?'light':'dark');
+
+/* =========================================================
+   TOOLTIP
+   ========================================================= */
+const tip = document.getElementById('tip');
+function showTip(evt, html){
+  tip.innerHTML = html;
+  tip.classList.add('show');
+  const r = tip.getBoundingClientRect();
+  let x = evt.clientX - r.width/2;
+  let y = evt.clientY - r.height - 11;
+  x = Math.max(8, Math.min(x, innerWidth - r.width - 8));
+  if(y < 8) y = evt.clientY + 16;
+  tip.style.left = x+'px'; tip.style.top = y+'px';
+}
+function hideTip(){ tip.classList.remove('show'); }
+function tipRows(title, rows){
+  return '<div class="tt-t">'+title+'</div>' + rows.map(r=>
+    '<div class="tt-r"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('');
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function weekStart(){ return addDays(startOfWeek(new Date()), 7*state.weekOffset); }
+function weekRows(){
+  const ws = weekStart();
+  const we = addDays(ws,7);
+  return state.data.filter(r=> r.ts>=ws.getTime() && r.ts<we.getTime());
+}
+function segRows(rows){
+  if(state.seg==='all') return rows;
+  if(state.seg==='study') return rows.filter(r=>r.type==='पढ़ाई');
+  if(state.seg==='college') return rows.filter(r=>r.type==='कॉलेज');
+  if(state.seg==='self') return rows.filter(r=>['स्वयं','खेल','नींद'].includes(r.type));
+}
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+function fmtH(h){ return (Math.round(h*10)/10)+' घं.'; }
+
+/* =========================================================
+   SVG HELPERS
+   ========================================================= */
+const NS='http://www.w3.org/2000/svg';
+function svgEl(tag, attrs){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function clear(el){ while(el.firstChild) el.removeChild(el.firstChild); }
+
+/* =========================================================
+   KPI CARDS
+   ========================================================= */
+function renderKPIs(){
+  const box = document.getElementById('kpis');
+  clear(box);
+  const cur = weekRows();
+  const prevWs = addDays(weekStart(), -7), prevWe = addDays(prevWs,7);
+  const prev = state.data.filter(r=>r.ts>=prevWs.getTime() && r.ts<prevWe.getTime());
+  const curSeg = segRows(cur), prevSeg = segRows(prev);
+
+  const studyH = curSeg.filter(r=>r.type==='पढ़ाई').reduce((a,r)=>a+r.hours,0);
+  const prevStudyH = prevSeg.filter(r=>r.type==='पढ़ाई').reduce((a,r)=>a+r.hours,0);
+  const doneN = curSeg.filter(r=>r.status==='पूरा').length;
+  const prevDone = prevSeg.filter(r=>r.status==='पूरा').length;
+  const sleepAvg = cur.filter(r=>r.type==='नींद').reduce((a,r)=>a+r.hours,0)/7;
+  const prevSleep = prev.filter(r=>r.type==='नींद').reduce((a,r)=>a+r.hours,0)/7;
+  const subjN = new Set(curSeg.map(r=>r.subject)).size;
+  const prevSubjN = new Set(prevSeg.map(r=>r.subject)).size;
+  const planned = state.tasks.filter(t=>t.week===state.weekOffset);
+  const doneTasks = planned.filter(t=>t.done).length;
+
+  const delta = (a,b)=>{
+    if(b===0) return a>0 ? {cls:'up', tx:'+'+rdec(a,1)} : {cls:'fl', tx:'—'};
+    const p = ((a-b)/b*100);
+    return {cls: p>0.5?'up':(p<-0.5?'dn':'fl'), tx:(p>0?'+':'')+rdec(p,0)+'%'};
+  };
+
+  const cards = [
+    {l:'पढ़ाई का समय', v:rdec(studyH,1), s:'घंटे', ic:'📚', c:'var(--c1)',
+      tr: delta(studyH, prevStudyH), f:'पिछले हफ़्ते से तुलना'},
+    {l:'पूरा किए काम', v:doneN, s:'/'+curSeg.length, ic:'✅', c:'var(--c3)',
+      tr: delta(doneN, prevDone), f:'इस हफ़्ते के सत्र'},
+    {l:'औसत नींद', v:rdec(sleepAvg,1), s:'घंटे', ic:'😴', c:'var(--c6)',
+      tr: delta(sleepAvg, prevSleep), f:'7 दिन का औसत'},
+    {l:'छुए हुए विषय', v:subjN, s:'/8', ic:'🌾', c:'var(--c2)',
+      tr: delta(subjN, prevSubjN), f:'विभिन्न विषय कवर किए'},
+    {l:'प्लानर पूरा', v:doneTasks, s:'/'+planned.length, ic:'🗓️', c:'var(--c5)',
+      tr:{cls: planned.length&&doneTasks/planned.length>=0.8?'up':'fl',
+          tx: planned.length? Math.round(doneTasks/planned.length*100)+'%' : '—'},
+      f:'साप्ताहिक योजना'}
+  ];
+
+  cards.forEach(c=>{
+    const d = el('div','kpi');
+    d.style.setProperty('--kc', c.c);
+    d.innerHTML =
+      '<div class="kpi-top"><span class="kpi-l">'+c.l+'</span><span class="kpi-ic">'+c.ic+'</span></div>'+
+      '<div class="kpi-v">'+c.v+'<small>'+c.s+'</small></div>'+
+      '<span class="trend '+c.tr.cls+'">'+(c.tr.cls==='up'?'▲':c.tr.cls==='dn'?'▼':'•')+' '+c.tr.tx+'</span>'+
+      '<div class="kpi-f">'+c.f+'</div>';
+    box.appendChild(d);
+  });
+}
+
+/* =========================================================
+   CHART 1 — WEEKLY BAR + GOAL LINE
+   ========================================================= */
+function renderWeek(){
+  const box = document.getElementById('chWeek');
+  clear(box);
+  const ws = weekStart();
+  const W = box.clientWidth || 640, H = 250;
+  const m = {t:16,r:14,b:36,l:40};
+  const iw = W-m.l-m.r, ih = H-m.t-m.b;
+
+  const days = [];
+  for(let d=0; d<7; d++){
+    const dt = addDays(ws,d);
+    const rs = state.data.filter(r=> iso(dt)===r.date && r.type!=='नींद');
+    const seg = segRows(rs);
+    const hrs = seg.reduce((a,r)=>a+r.hours,0);
+    days.push({d, dt, hrs: rdec(hrs,1), rows:seg});
+  }
+  const goal = 2.5;
+  const max = Math.max(goal+0.8, ...days.map(d=>d.hrs));
+  const yMax = Math.ceil(max);
+
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, height:H});
+  const y = v => m.t + ih - (v/yMax)*ih;
+  const bw = iw/7;
+
+  // grid
+  for(let i=0;i<=yMax;i++){
+    const yy = y(i);
+    svg.appendChild(svgEl('line',{x1:m.l,y1:yy,x2:W-m.r,y2:yy,class:'gl'}));
+    const t = svgEl('text',{x:m.l-8,y:yy+3.5,class:'axis','text-anchor':'end'});
+    t.textContent = i; svg.appendChild(t);
+  }
+  // goal line
+  svg.appendChild(svgEl('line',{x1:m.l,y1:y(goal),x2:W-m.r,y2:y(goal),
+    stroke:'var(--tx3)','stroke-width':1.5,'stroke-dasharray':'5 4',opacity:.75}));
+  const gl = svgEl('text',{x:W-m.r,y:y(goal)-6,class:'axis','text-anchor':'end'});
+  gl.textContent = 'लक्ष्य '+goal+' घं.'; svg.appendChild(gl);
+
+  const todayIdx = (new Date().getDay()+6)%7;
+  days.forEach((d,i)=>{
+    const cx = m.l + bw*i + bw/2;
+    const w = Math.min(38, bw*0.52);
+    const h = Math.max(0,(d.hrs/yMax)*ih);
+    const g = svgEl('g',{class:'tipg'});
+    const rr = svgEl('rect',{x:cx-w/2, y:m.t+ih-h, width:w, height:h, rx:6,
+      fill: i===todayIdx ? 'var(--c1)' : 'color-mix(in srgb,var(--c1) 55%, transparent)',
+      class:'band'});
+    g.appendChild(rr);
+    if(d.hrs>0){
+      const v = svgEl('text',{x:cx,y:m.t+ih-h-7,class:'vlab','text-anchor':'middle'});
+      v.textContent = d.hrs; g.appendChild(v);
+    }
+    const lab = svgEl('text',{x:cx,y:H-16,class:'axis','text-anchor':'middle',
+      fill: i===todayIdx?'var(--c1)':'', 'font-weight': i===todayIdx?700:400});
+    lab.textContent = DAYS_SHORT[i]; g.appendChild(lab);
+    const dt = svgEl('text',{x:cx,y:H-4,class:'dlab','text-anchor':'middle'});
+    dt.textContent = fmtShort(d.dt); g.appendChild(dt);
+
+    g.addEventListener('mousemove', e=>{
+      const sub = d.rows.reduce((m2,r)=>{ m2[r.subject]=(m2[r.subject]||0)+r.hours; return m2; },{});
+      let rows = [['कुल समय', d.hrs+' घं.'],['लक्ष्य', goal+' घं.']];
+      Object.keys(sub).forEach(k=>rows.push([k, rdec(sub[k],1)+' घं.']));
+      showTip(e, tipRows(DAYS[i]+' · '+fmtShort(d.dt), rows));
+    });
+    g.addEventListener('mouseleave', hideTip);
+    svg.appendChild(g);
+  });
+  box.appendChild(svg);
+}
+
+/* =========================================================
+   CHART 2 — SUBJECT DONUT
+   ========================================================= */
+function renderSubject(){
+  const box = document.getElementById('chSubject');
+  clear(box);
+  const rows = segRows(weekRows().filter(r=>r.type!=='नींद'));
+  const map = {};
+  rows.forEach(r=> map[r.subject]=(map[r.subject]||0)+r.hours);
+  const arr = Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  const total = arr.reduce((a,b)=>a+b[1],0);
+
+  const W = box.clientWidth || 400;
+  const perCol = Math.ceil(arr.length/2);
+  const H = 206 + perCol*20;
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, height:H});
+  const cx = W/2, cy = 96, R = Math.min(W/2-14, 88), r = R*0.58;
+
+  if(!arr.length){
+    const t = svgEl('text',{x:cx,y:cy,class:'axis','text-anchor':'middle'});
+    t.textContent='कोई डेटा नहीं'; svg.appendChild(t); box.appendChild(svg); return;
+  }
+  let ang = -Math.PI/2;
+  const totalH = total;
+  const g0 = svgEl('g');
+  arr.forEach(([k,v],i)=>{
+    const sweep = (v/totalH)*Math.PI*2;
+    const a1 = ang + sweep;
+    const large = sweep>Math.PI?1:0;
+    const p = (r0,aa)=>[cx+r0*Math.cos(aa), cy+r0*Math.sin(aa)];
+    const [x1,y1]=p(R,ang),[x2,y2]=p(R,a1),[x3,y3]=p(r,a1),[x4,y4]=p(r,ang);
+    const d = `M${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${large} 0 ${x4},${y4} Z`;
+    const path = svgEl('path',{d, fill:SUB_COLOR[k]||'var(--c1)', class:'arc'});
+    path.addEventListener('mousemove', e=>showTip(e, tipRows(k, [
+      ['समय', rdec(v,1)+' घं.'],['हिस्सा', Math.round(v/totalH*100)+'%'],['सत्र', rows.filter(r=>r.subject===k).length]
+    ])));
+    path.addEventListener('mouseleave', hideTip);
+    g0.appendChild(path);
+    ang = a1;
+  });
+  svg.appendChild(g0);
+  // center text
+  const t1 = svgEl('text',{x:cx,y:cy-4,'text-anchor':'middle', fill:'var(--tx)', 'font-size':'20','font-weight':'800'});
+  t1.textContent = rdec(totalH,1); svg.appendChild(t1);
+  const t2 = svgEl('text',{x:cx,y:cy+13,'text-anchor':'middle', class:'axis'});
+  t2.textContent = 'कुल घंटे'; svg.appendChild(t2);
+
+  // legend
+  const colW = W/2;
+  const lg = svgEl('g');
+  arr.forEach(([k,v],i)=>{
+    const col = i%2, row = Math.floor(i/2);
+    const x = col*colW + 4, y = 210 + row*20;
+    lg.appendChild(svgEl('rect',{x:x,y:y-9,width:10,height:10,rx:3,fill:SUB_COLOR[k]}));
+    const tt = svgEl('text',{x:x+15,y:y,class:'bl'});
+    tt.textContent = k.length>14 ? k.slice(0,13)+'…' : k; lg.appendChild(tt);
+    const vv = svgEl('text',{x:x+colW-46,y:y,class:'blv','text-anchor':'end'});
+    vv.textContent = rdec(v,1)+'h'; lg.appendChild(vv);
+    const pc = svgEl('text',{x:x+colW-8,y:y,class:'blv','text-anchor':'end',fill:'var(--tx3)'});
+    pc.textContent = Math.round(v/totalH*100)+'%'; lg.appendChild(pc);
+  });
+  svg.appendChild(lg);
+  box.appendChild(svg);
+}
+
+/* =========================================================
+   CHART 3 — DAY DONUT (discipline split)
+   ========================================================= */
+function renderRing(){
+  const box = document.getElementById('chRing');
+  clear(box);
+  const rows = segRows(weekRows());
+  const map = {'पढ़ाई':0,'कॉलेज':0,'नींद':0,'स्वयं':0,'खेल':0};
+  rows.forEach(r=>{ if(map[r.type]!==undefined) map[r.type]+=r.hours; });
+  const arr = Object.entries(map).filter(e=>e[1]>0);
+  const total = arr.reduce((a,b)=>a+b[1],0) || 1;
+  const COL={'पढ़ाई':'var(--c1)','कॉलेज':'var(--c3)','नींद':'var(--c6)','स्वयं':'var(--c5)','खेल':'var(--c2)'};
+
+  const W = box.clientWidth || 300;
+  const H = 232;
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, height:H});
+  const cx=W/2, cy=92, R=Math.min(W/2-16,80), sw=20;
+
+  // draw as stroked arc paths (robust across browsers)
+  const g = svgEl('g');
+  const ro = R + sw/2, ri = R - sw/2;
+  let ang = -Math.PI/2;
+  const pt = (rr,a)=>[cx+rr*Math.cos(a), cy+rr*Math.sin(a)];
+  arr.forEach(([k,v])=>{
+    const frac = v/total;
+    const sweep = frac*Math.PI*2;
+    const a1 = ang + sweep;
+    const large = sweep>Math.PI ? 1 : 0;
+    const [x1,y1]=pt(ro,ang), [x2,y2]=pt(ro,a1);
+    const [x3,y3]=pt(ri,a1), [x4,y4]=pt(ri,ang);
+    const d = `M${x1},${y1} A${ro},${ro} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${ri},${ri} 0 ${large} 0 ${x4},${y4} Z`;
+    const path = svgEl('path',{d, fill:COL[k], class:'arc'});
+    path.addEventListener('mousemove', e=>showTip(e, tipRows(k, [
+      ['समय', rdec(v,1)+' घं.'],['हिस्सा', Math.round(frac*100)+'%']
+    ])));
+    path.addEventListener('mouseleave', hideTip);
+    g.appendChild(path);
+    ang = a1;
+  });
+  svg.appendChild(g);
+  const t1=svgEl('text',{x:cx,y:cy+2,'text-anchor':'middle',fill:'var(--tx)','font-size':'19','font-weight':'800'});
+  t1.textContent=Math.round((map['पढ़ाई']+map['कॉलेज'])/total*100)+'%'; svg.appendChild(t1);
+  const t2=svgEl('text',{x:cx,y:cy+18,'text-anchor':'middle',class:'axis'});
+  t2.textContent='उत्पादक समय'; svg.appendChild(t2);
+
+  const lg=svgEl('g');
+  arr.forEach(([k,v],i)=>{
+    const col=i%2, row=Math.floor(i/2);
+    const x=8+col*150, y=190+row*19;
+    lg.appendChild(svgEl('rect',{x,y:y-8,width:9,height:9,rx:2.5,fill:COL[k]}));
+    const tt=svgEl('text',{x:x+14,y:y,class:'bl'}); tt.textContent=k; lg.appendChild(tt);
+    const vv=svgEl('text',{x:x+134,y:y,class:'blv','text-anchor':'end'});
+    vv.textContent=Math.round(v/total*100)+'%'; lg.appendChild(vv);
+  });
+  svg.appendChild(lg);
+  box.appendChild(svg);
+}
+
+/* =========================================================
+   CHART 4 — SUBJECT PROGRESS BARS
+   ========================================================= */
+function renderProg(){
+  const box = document.getElementById('chProg');
+  clear(box);
+  // curriculum progress: cumulative coverage based on total study hours per subject across all data
+  const cum = {};
+  state.data.forEach(r=>{ if(r.type!=='नींद') cum[r.subject]=(cum[r.subject]||0)+r.hours; });
+  const need = { 'वनस्पति विज्ञान':90,'कृषि विज्ञान':80,'पौध संरक्षण':60,'उद्यान विज्ञान':55,
+                 'मृदा विज्ञान':45,'कृषि अर्थशास्त्र':40,'पशुपालन':35,'खाद्य प्रौद्योगिकी':30 };
+  const W = box.clientWidth || 420, rowH=30;
+  const H = SUBJECTS.length*rowH + 8;
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, height:H});
+  const labW = 120, valW=40, barW = Math.max(60, W-labW-valW-14);
+
+  SUBJECTS.forEach((s,i)=>{
+    const y = i*rowH + 15;
+    const got = cum[s.n]||0;
+    const pct = Math.min(100, Math.round(got/need[s.n]*100));
+    const g = svgEl('g',{class:'tipg'});
+    const lt = svgEl('text',{x:0,y:y-3,class:'ptit'});
+    lt.textContent = s.n; g.appendChild(lt);
+    const bt = svgEl('text',{x:0,y:y+11,class:'pcnt','font-size':'9'});
+    bt.textContent = need[s.n]+' घं. लक्ष्य'; g.appendChild(bt);
+    g.appendChild(svgEl('rect',{x:labW,y:y-9,width:barW,height:9,rx:4.5,fill:'var(--bg2)'}));
+    const bar = svgEl('rect',{x:labW,y:y-9,width:0,height:9,rx:4.5,fill:s.c,class:'pbar'});
+    g.appendChild(bar);
+    const vt = svgEl('text',{x:W,y,class:'pcnt','text-anchor':'end','font-weight':'700'});
+    vt.textContent = pct+'%'; g.appendChild(vt);
+    setTimeout(()=>{ bar.setAttribute('width', (barW*pct/100).toFixed(1)); }, 60+i*60);
+    g.addEventListener('mousemove', e=>showTip(e, tipRows(s.n, [
+      ['हासिल किया', rdec(got,1)+' घं.'],['लक्ष्य', need[s.n]+' घं.'],['प्रगति', pct+'%']
+    ])));
+    g.addEventListener('mouseleave', hideTip);
+    svg.appendChild(g);
+  });
+  box.appendChild(svg);
+}
+
+/* =========================================================
+   CHART 5 — SEASON / MONTH PLAN (mini calendar heat)
+   ========================================================= */
+function renderSeason(){
+  const box = document.getElementById('chSeason');
+  clear(box);
+  const now = new Date();
+  const items = [
+    {t:'शीत काल — नींद', s:'नवम्बर–फ़रवरी', d:'शतावरी में क्राउन रोपण का सही समय', c:'var(--c3)', v:88},
+    {t:'रबी — बुवाई', s:'अक्टूबर–नवम्बर', d:'गेहूँ, जौ, चना की बुवाई', c:'var(--c2)', v:72},
+    {t:'गर्मी — सिंचाई', s:'मार्च–जून', d:'नीलाम आलू, फसल की देखभाल', c:'var(--c1)', v:54},
+    {t:'बरसात — खरीफ़', s:'जून–जुलाई', d:'मक्का, सोयाबीन, कपास', c:'var(--c6)', v:40}
+  ];
+  const W = box.clientWidth||300, rowH=52, H=items.length*rowH+6;
+  const svg = svgEl('svg',{viewBox:`0 0 ${W} ${H}`, height:H});
+  const mIdx = now.getMonth();
+  const active = mIdx>=10 || mIdx<=1 ? 0 : (mIdx>=2&&mIdx<=5 ? 2 : (mIdx>=6&&mIdx<=8 ? 3 : 1));
+  items.forEach((it,i)=>{
+    const y = i*rowH+12;
+    const g = svgEl('g',{class:'tipg'});
+    const on = i===active;
+    g.appendChild(svgEl('rect',{x:0,y:y-16,width:W,height:rowH-6,rx:9,
+      fill: on? 'color-mix(in srgb,'+it.c+' 13%, transparent)':'transparent',
+      stroke: on? it.c:'var(--line)','stroke-width': on?1.5:1}));
+    g.appendChild(svgEl('rect',{x:0,y:y-16,width:4,height:rowH-6,rx:2,fill:it.c, opacity: on?1:.45}));
+    const t1=svgEl('text',{x:14,y:y-1,class:'ptit', fill: on?'var(--tx)':'var(--tx2)'});
+    t1.textContent = it.t; g.appendChild(t1);
+    const t2=svgEl('text',{x:14,y:y+13,class:'pcnt'}); t2.textContent = it.d; g.appendChild(t2);
+    const t3=svgEl('text',{x:W-12,y:y-1,class:'pcnt','text-anchor':'end','font-weight':'700',fill:it.c});
+    t3.textContent = on? 'अभी': it.s; g.appendChild(t3);
+    g.addEventListener('mousemove', e=>showTip(e, tipRows(it.t, [['मौसम',it.s],['ध्यान',it.d],['तीव्रता', it.v+'%']])));
+    g.addEventListener('mouseleave', hideTip);
+    svg.appendChild(g);
+  });
+  box.appendChild(svg);
+}
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+function tableRows(){
+  let rows = segRows(weekRows());
+  if(state.q){ const q=state.q.toLowerCase();
+    rows = rows.filter(r=> (r.subject+r.subjectE+r.note+r.type+r.status).toLowerCase().includes(q)); }
+  if(state.fSub) rows = rows.filter(r=>r.subject===state.fSub);
+  if(state.fType) rows = rows.filter(r=>r.type===state.fType);
+  if(state.fStatus) rows = rows.filter(r=>r.status===state.fStatus);
+  const {k,dir} = state.sort, s = dir==='asc'?1:-1;
+  rows = rows.slice().sort((a,b)=>{
+    let va=a[k], vb=b[k];
+    if(k==='hours'){ return (va-vb)*s; }
+    if(k==='date'){ return (a.ts-b.ts)*s; }
+    return String(va).localeCompare(String(vb),'hi')*s;
+  });
+  return rows;
+}
+function renderTable(){
+  const tb = document.getElementById('tbody');
+  clear(tb);
+  const rows = tableRows();
+  if(!rows.length){
+    const tr=el('tr'); tr.innerHTML='<td colspan="7"><div class="empty">इस फ़िल्टर में कुछ नहीं मिला — फ़िल्टर बदलकर देखें।</div></td>';
+    tb.appendChild(tr);
+  }
+  rows.forEach(r=>{
+    const tr = el('tr');
+    if(r.status!=='पूरा') tr.classList.add('fade');
+    const d = new Date(r.ts);
+    const pill = r.status==='पूरा'?'pill-done':(r.status==='चल रहा'?'pill-doing':'pill-todo');
+    const mood = MOODS.find(m=>m.t===r.mood);
+    tr.innerHTML =
+      '<td>'+fmtShort(d)+'</td>'+
+      '<td><b>'+r.subject+'</b> <span style="color:var(--tx3);font-size:10.5px">'+r.subjectE+'</span></td>'+
+      '<td>'+r.type+'</td>'+
+      '<td class="num hrs">'+r.hours+'</td>'+
+      '<td>'+(mood? mood.e+' '+mood.t : '—')+'</td>'+
+      '<td><span class="pill '+pill+'">'+r.status+'</span></td>'+
+      '<td style="color:var(--tx2)">'+r.note+'</td>';
+    tb.appendChild(tr);
+  });
+  document.getElementById('tblCount').textContent = rows.length+' सत्र दिख रहे हैं';
+  const sum = rows.reduce((a,r)=>a+r.hours,0);
+  document.getElementById('tblSum').textContent = 'कुल समय: '+rdec(sum,1)+' घंटे';
+  document.querySelectorAll('#tbl th.srt').forEach(th=>{
+    th.classList.toggle('asc', th.dataset.k===state.sort.k && state.sort.dir==='asc');
+    th.classList.toggle('desc', th.dataset.k===state.sort.k && state.sort.dir==='desc');
+  });
+}
+
+/* =========================================================
+   PLANNER
+   ========================================================= */
+function renderPlanner(){
+  const box = document.getElementById('planner');
+  clear(box);
+  const ws = weekStart();
+  const todayIdx = (new Date().getDay()+6)%7;
+  const isCur = state.weekOffset===0;
+  for(let d=0; d<7; d++){
+    const dt = addDays(ws,d);
+    const day = el('div','day'+(isCur&&d===todayIdx?' today':''));
+    const h = el('div','day-h');
+    h.innerHTML = '<span class="day-n">'+DAYS[d]+'</span><span class="day-d">'+fmtShort(dt)+'</span>';
+    day.appendChild(h);
+
+    let list = state.tasks.filter(t=>t.day===d && t.week===state.weekOffset);
+    if(state.planSeg!=='all') list = list.filter(t=>t.type===state.planSeg);
+
+    list.forEach(t=>{
+      const c = el('div','chk c-'+t.type.toLowerCase()+(t.done?' done':''));
+      c.innerHTML = '<div class="chk-t">'+t.task+'</div>'+
+        '<div class="chk-m"><span>'+(t.hours||0)+' घं.</span>·<span>'+(t.subject||t.type)+'</span></div>';
+      c.onclick = ()=>{ t.done = !t.done; saveTasks(); renderPlanner(); renderSidebar(); renderKPIs(); };
+      day.appendChild(c);
+    });
+    const add = el('button','day-add','+ काम जोड़ें');
+    add.onclick = ()=> openModal(d);
+    day.appendChild(add);
+    box.appendChild(day);
+  }
+}
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+const QUOTES = [
+  ['“अपने मन को सीधे मत लाओ, उसे काम में लगा दो।”','— सुहासित'],
+  ['“जो आज नहीं कर sakta, kal ke liye rakhna bekaar hai.”','— मन की बात'],
+  ['“किसी भी मिट्टी से बीज उग सकता है — मेहनत से।”','— खेती की बात'],
+  ['“छोटे-छोटे काम, रोज़ — यही बड़ा बदलाव लाते हैं।”','— अनुभव'],
+  ['“डॉक्टर बीमारी ठीक करता है, मेहनत ज़िंदगी।”','— सुहासित'],
+  ['“जिस दिन तुम पढ़ना शुरू करोगे, उस दिन से तुम बदलने लगोगे।”','— याद रखो']
+];
+function renderSidebar(){
+  const ws = weekStart(), we = addDays(ws,7);
+  const cur = state.data.filter(r=>r.ts>=ws.getTime()&&r.ts<we.getTime()&&r.type!=='नींद');
+  const studyH = cur.filter(r=>r.type==='पढ़ाई'||r.type==='कॉलेज').reduce((a,r)=>a+r.hours,0);
+  const goalH = 12;
+  const gp = Math.min(100, Math.round(studyH/goalH*100));
+  document.getElementById('goalBar').style.width = gp+'%';
+  document.getElementById('goalPct').textContent = gp+'%';
+  document.getElementById('goalSub').textContent = rdec(studyH,1)+' / '+goalH+' घंटे';
+
+  const sl = cur.filter(r=>r.type==='नींद');
+  const sh = sl.length? sl.reduce((a,r)=>a+r.hours,0)/sl.length : 0;
+  const sp = Math.min(100, Math.round(sh/7*100));
+  document.getElementById('sleepBar').style.width = sp+'%';
+  document.getElementById('sleepPct').textContent = sp+'%';
+  document.getElementById('sleepSub').textContent = rdec(sh,1)+' / 7 घंटे';
+
+  const planned = state.tasks.filter(t=>t.week===0);
+  const dn = planned.filter(t=>t.done).length;
+  const rp = planned.length? Math.round(dn/planned.length*100):0;
+  document.getElementById('routBar').style.width = rp+'%';
+  document.getElementById('routPct').textContent = rp+'%';
+  document.getElementById('routSub').textContent = dn+' / '+planned.length+' काम';
+
+  // mini tasks: today's remaining
+  const todayIdx = (new Date().getDay()+6)%7;
+  const tl = state.tasks.filter(t=>t.day===todayIdx&&t.week===0).slice(0,5);
+  const ml = document.getElementById('miniTasks'); clear(ml);
+  if(!tl.length){ ml.innerHTML='<li style="opacity:.6">आज कोई काम नहीं है — आराम करो।</li>'; }
+  tl.forEach(t=>{
+    const li = el('li', t.done?'done':'');
+    li.innerHTML = '<span class="mk">'+(t.done?'✓':'')+'</span><span class="mt-t">'+t.task+'</span>'+
+      '<span class="mt-tag tag-'+({पढ़ाई:'study',कॉलेज:'college',स्वयं:'self'}[t.type]||'study')+'">'+t.type+'</span>';
+    li.onclick = ()=>{ t.done=!t.done; saveTasks(); renderSidebar(); renderPlanner(); renderKPIs(); };
+    ml.appendChild(li);
+  });
+
+  // streak
+  let streak = 0;
+  for(let w=0; w<=8; w++){
+    const s2 = addDays(startOfWeek(new Date()), -7*w);
+    const e2 = addDays(s2,7);
+    const has = state.data.some(r=>r.ts>=s2.getTime()&&r.ts<e2.getTime()&&r.type==='पढ़ाई');
+    if(has) streak++; else break;
+  }
+  document.getElementById('streakN').textContent = streak;
+  document.getElementById('streakS').textContent = streak>1 ? 'लगातार '+streak+' हफ़्ते पढ़ रहे हो' : 'आज से शुरू करो';
+
+  // quote (rotates daily)
+  const qi = (new Date().getDate()) % QUOTES.length;
+  document.getElementById('quote').innerHTML = '<p>'+QUOTES[qi][0]+'</p><span>'+QUOTES[qi][1]+'</span>';
+
+  // hero
+  const h = new Date().getHours();
+  const greet = h<11?'सुबह का नमस्ते':(h<16?'नमस्ते':'शाम का नमस्ते');
+  document.getElementById('heroTitle').textContent = greet+', मदन! 🌾';
+  const focus = state.tasks.filter(t=>t.day===todayIdx&&t.week===0&&!t.done);
+  document.getElementById('heroSub').textContent = focus.length
+    ? 'आज का फोकस: '+focus[0].task+' — पहले यही करो।'
+    : 'आज का सारा काम पूरा! अब थोड़ा आराम करो।';
+}
+
+/* =========================================================
+   FILTERS / EVENTS
+   ========================================================= */
+document.querySelectorAll('#segFilter .seg-b').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('#segFilter .seg-b').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); state.seg = b.dataset.seg; renderAll();
+  };
+});
+document.querySelectorAll('#planSeg .seg-b').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('#planSeg .seg-b').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); state.planSeg = b.dataset.plan; renderPlanner();
+  };
+});
+document.getElementById('prevW').onclick = ()=>{ state.weekOffset--; updateRangeLbl(); renderAll(); };
+document.getElementById('nextW').onclick = ()=>{ state.weekOffset++; updateRangeLbl(); renderAll(); };
+function updateRangeLbl(){
+  const ws = weekStart();
+  const lbl = document.getElementById('rangeLbl');
+  if(state.weekOffset===0) lbl.textContent='इस हफ़्ते';
+  else if(state.weekOffset===1) lbl.textContent='अगला हफ़्ता';
+  else if(state.weekOffset===-1) lbl.textContent='पिछला हफ़्ता';
+  else lbl.textContent = fmtShort(ws)+' – '+fmtShort(addDays(ws,6));
+}
+document.querySelectorAll('#tbl th.srt').forEach(th=>{
+  th.onclick = ()=>{
+    const k = th.dataset.k;
+    if(state.sort.k===k) state.sort.dir = state.sort.dir==='asc'?'desc':'asc';
+    else state.sort = {k, dir:'asc'};
+    renderTable();
+  };
+});
+document.getElementById('search').oninput = e=>{ state.q = e.target.value; renderTable(); };
+document.getElementById('fSubject').onchange = e=>{ state.fSub = e.target.value; renderTable(); };
+document.getElementById('fType').onchange = e=>{ state.fType = e.target.value; renderTable(); };
+document.getElementById('fStatus').onchange = e=>{ state.fStatus = e.target.value; renderTable(); };
+
+// fill selects
+const sSel = document.getElementById('fSubject');
+SUBJECTS.forEach(s=>{ const o=document.createElement('option'); o.value=s.n; o.textContent=s.n; sSel.appendChild(o); });
+const tSel = document.getElementById('fType');
+['पढ़ाई','कॉलेज','स्वयं','नींद','खेल'].forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; tSel.appendChild(o); });
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+const modal = document.getElementById('modal');
+let modalDay = 0;
+function openModal(day){
+  modalDay = day;
+  const dSel = document.getElementById('mDay');
+  dSel.innerHTML='';
+  DAYS.forEach((d,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=d; if(i===day)o.selected=true; dSel.appendChild(o); });
+  const mSub = document.getElementById('mSubject');
+  if(!mSub.options.length){
+    SUBJECTS.forEach(s=>{ const o=document.createElement('option'); o.value=s.n; o.textContent=s.n; mSub.appendChild(o); });
+    ['नींद','खेल'].forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=v; mSub.appendChild(o); });
+  }
+  document.getElementById('mTask').value='';
+  document.getElementById('mNote').value='';
+  document.getElementById('mHours').value='1.5';
+  modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+  setTimeout(()=>document.getElementById('mTask').focus(),120);
+}
+function closeModal(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+document.getElementById('addBtn').onclick = ()=> openModal((new Date().getDay()+6)%7);
+document.getElementById('mClose').onclick = closeModal;
+document.getElementById('mCancel').onclick = closeModal;
+modal.onclick = e=>{ if(e.target===modal) closeModal(); };
+document.getElementById('mSave').onclick = ()=>{
+  const task = document.getElementById('mTask').value.trim();
+  if(!task){ document.getElementById('mTask').focus(); return; }
+  state.tasks.push({
+    id:'t'+Date.now(), day:parseInt(document.getElementById('mDay').value),
+    week:state.weekOffset, task,
+    type:document.getElementById('mType').value,
+    subject:document.getElementById('mSubject').value,
+    hours:parseFloat(document.getElementById('mHours').value)||1,
+    date:iso(addDays(weekStart(), parseInt(document.getElementById('mDay').value))),
+    done:false
+  });
+  saveTasks(); closeModal(); renderAll();
+};
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* =========================================================
+   MOBILE MENU
+   ========================================================= */
+const menuBtn = el('button','menu-btn','<span></span>');
+document.body.appendChild(menuBtn);
+const backdrop = el('div','backdrop');
+document.body.appendChild(backdrop);
+menuBtn.onclick = ()=>{ document.querySelector('.side').classList.toggle('open'); backdrop.classList.toggle('on'); };
+backdrop.onclick = ()=>{ document.querySelector('.side').classList.remove('open'); backdrop.classList.remove('on'); };
+
+/* =========================================================
+   PERSISTENCE — tasks survive a reload
+   ========================================================= */
+const LS_KEY = 'kb-tasks-v1';
+function saveTasks(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state.tasks)); }catch(e){}
+}
+function loadTasks(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const arr = JSON.parse(raw);
+    if(!Array.isArray(arr) || !arr.length) return false;
+    state.tasks = arr;
+    return true;
+  }catch(e){ return false; }
+}
+
+/* =========================================================
+   FOCUS TIMER — pomodoro for real study
+   ========================================================= */
+const timer = { left: 25*60, total: 25*60, on:false, id:null };
+const timerUI = {
+  wrap: document.getElementById('timer'),
+  time: document.getElementById('tTime'),
+  ring: document.getElementById('tRing'),
+  label: document.getElementById('tLabel'),
+  btn: document.getElementById('tBtn'),
+  reset: document.getElementById('tReset')
+};
+function fmtTime(s){
+  const m = Math.floor(s/60), ss = s%60;
+  return m+':'+String(ss).padStart(2,'0');
+}
+function paintTimer(){
+  timerUI.time.textContent = fmtTime(timer.left);
+  const C = 2*Math.PI*26;
+  const frac = timer.total ? timer.left/timer.total : 0;
+  timerUI.ring.setAttribute('stroke-dasharray', (C*frac).toFixed(1)+' '+C.toFixed(1));
+  timerUI.label.textContent = timer.on ? 'पढ़ रहे हो — चलो जारी रखो!' : '25 मिनट का फोकस शुरू करो';
+}
+function toggleTimer(){
+  if(timer.on){
+    clearInterval(timer.id); timer.on=false;
+  }else{
+    timer.on=true;
+    timer.id = setInterval(()=>{
+      timer.left--;
+      if(timer.left<=0){
+        clearInterval(timer.id); timer.on=false; timer.left=timer.total;
+        timerUI.label.textContent = '⏰ समय पूरा! बहुत बढ़िया काम किया।';
+        saveTaskDone('फोकस सेशन पूरा (25 मिनट)');
+      }
+      paintTimer();
+    }, 1000);
+  }
+  timerUI.btn.textContent = timer.on ? '⏸ रोकें' : '▶ शुरू करें';
+  paintTimer();
+}
+function saveTaskDone(name){
+  const todayIdx = (new Date().getDay()+6)%7;
+  state.tasks.push({id:'t'+Date.now(), day:todayIdx, week:state.weekOffset, task:name,
+    type:'पढ़ाई', subject:'वनस्पति विज्ञान', hours:0.5, date:iso(new Date()), done:true});
+  saveTasks(); renderPlanner(); renderSidebar(); renderKPIs(); renderTable();
+}
+timerUI.btn.onclick = toggleTimer;
+timerUI.reset.onclick = ()=>{ clearInterval(timer.id); timer.on=false; timer.left=timer.total;
+  timerUI.btn.textContent='▶ शुरू करें'; paintTimer(); };
+paintTimer();
+
+/* =========================================================
+   RENDER ALL
+   ========================================================= */
+function renderAll(){
+  renderKPIs(); renderWeek(); renderSubject(); renderRing(); renderProg(); renderSeason();
+  renderTable(); renderPlanner(); renderSidebar(); updateRangeLbl();
+}
+loadTasks();
+applyTheme(state.theme);
+renderAll();
+
+let rt;
+addEventListener('resize', ()=>{ clearTimeout(rt); rt=setTimeout(()=>{
+  renderWeek(); renderSubject(); renderRing(); renderProg(); renderSeason();
+}, 160); });
+
+</script>
 <script>
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
