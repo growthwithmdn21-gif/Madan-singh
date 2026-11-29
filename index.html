@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="hi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kheti Buddhi — Study Planner | BSc Agriculture, BAYTU</title>
+<link rel="stylesheet" href="styles.css">
+<!-- Mobile app (PWA) settings -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4C9A2A">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kheti Buddhi">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-6 3-10 9-11-1 6-4 9-9 11zm0 0C12 15 9 11 3 10c1 6 4 9 9 11z"/></svg>
+      </div>
+      <div>
+        <div class="brand-t">खेती बुद्धि</div>
+        <div class="brand-s">Kheti Buddhi · Study Planner</div>
+      </div>
+    </div>
+
+    <div class="side-scroll">
+      <div class="side-sec">
+        <div class="side-lbl">मेरा प्रोफ़ाइल</div>
+        <div class="prof">
+          <div class="p-ava">MB</div>
+          <div>
+            <div class="p-name">Madan Singh Bhati</div>
+            <div class="p-sub">B.Sc. Agriculture · BAYTU</div>
+          </div>
+        </div>
+        <div class="p-row"><span>उद्देश्य</span><b>Agri Supervisor</b></div>
+        <div class="p-row"><span>परीक्षा</span><b>डिस. 2027</b></div>
+      </div>
+
+      <div class="side-sec">
+        <div class="side-lbl">सप्ताह का लक्ष्य</div>
+        <div class="goal">
+          <div class="goal-top">
+            <span id="goalLbl">इस हफ़्ते</span>
+            <span id="goalPct" class="goal-pct">0%</span>
+          </div>
+          <div class="bar"><i id="goalBar" style="width:0%"></i></div>
+          <div class="goal-sub" id="goalSub">0 / 12 घंटे</div>
+        </div>
+        <div class="goal">
+          <div class="goal-top">
+            <span>नींद</span><span id="sleepPct" class="goal-pct">0%</span>
+          </div>
+          <div class="bar"><i id="sleepBar" style="width:0%"></i></div>
+          <div class="goal-sub" id="sleepSub">0 / 7 घंटे</div>
+        </div>
+        <div class="goal">
+          <div class="goal-top">
+            <span>सुबह की दिनचर्या</span><span id="routPct" class="goal-pct">0%</span>
+          </div>
+          <div class="bar"><i id="routBar" style="width:0%"></i></div>
+          <div class="goal-sub" id="routSub">0 / 5 काम</div>
+        </div>
+      </div>
+
+      <div class="side-sec">
+        <div class="side-lbl">फोकस टाइमर</div>
+        <div class="timer" id="timer">
+          <div class="t-dial">
+            <svg class="t-svg" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" class="t-bg"/>
+              <circle cx="32" cy="32" r="26" class="t-fg" id="tRing"/>
+            </svg>
+            <div class="t-mid">
+              <div class="t-time" id="tTime">25:00</div>
+            </div>
+          </div>
+          <div class="t-side">
+            <div class="t-label" id="tLabel">25 मिनट का फोकस शुरू करो</div>
+            <div class="t-btns">
+              <button class="t-b" id="tBtn">▶ शुरू करें</button>
+              <button class="t-b ghost" id="tReset">रीसेट</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-sec">
+        <div class="side-lbl">आज के काम</div>
+        <ul class="mini-tasks" id="miniTasks"></ul>
+      </div>
+
+      <div class="side-sec">
+        <div class="side-lbl">मोटिवेशन</div>
+        <div class="quote" id="quote">
+          <p>“मेहनत का फल हमेशा मीठा होता है — बस समय लगता है।”</p>
+          <span id="quoteTag">— सुहासित</span>
+        </div>
+        <div class="streak">
+          <div class="streak-n"><span id="streakN">0</span></div>
+          <div>
+            <div class="streak-t">दिन की लय</div>
+            <div class="streak-s" id="streakS">अभी शुरू करो</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      <button class="theme-btn" id="themeBtn">
+        <span class="ico" id="themeIco">🌙</span><span id="themeTxt">डार्क मोड</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <header class="top">
+      <div class="top-l">
+        <div class="crumb">डैशबोर्ड</div>
+        <h1 id="heroTitle">नमस्ते, मदन! 🌾</h1>
+        <p class="sub" id="heroSub">आज का फोकस: जो सबसे ज़रूरी है, वो पहले करो।</p>
+      </div>
+      <div class="top-r">
+        <div class="seg" id="segFilter" role="tablist" aria-label="Segment">
+          <button class="seg-b on" data-seg="all">सब</button>
+          <button class="seg-b" data-seg="study">पढ़ाई</button>
+          <button class="seg-b" data-seg="college">कॉलेज</button>
+          <button class="seg-b" data-seg="self">स्वयं</button>
+        </div>
+        <div class="datepick">
+          <button class="dp-b" id="prevW" title="पिछला सप्ताह">‹</button>
+          <span id="rangeLbl">इस हफ़्ते</span>
+          <button class="dp-b" id="nextW" title="अगला सप्ताह">›</button>
+        </div>
+        <button class="btn-add" id="addBtn">+ काम जोड़ें</button>
+      </div>
+    </header>
+
+    <!-- KPI CARDS -->
+    <section class="kpis" id="kpis"></section>
+
+    <!-- ROW: focus + weekly -->
+    <section class="grid-2">
+      <div class="card chart-card">
+        <div class="card-h">
+          <div>
+            <h2>साप्ताहिक पढ़ाई घंटे</h2>
+            <p class="ch-sub">हर दिन कितने घंटे पढ़े — लक्ष्य के साथ</p>
+          </div>
+          <div class="lgd">
+            <span><i class="sw" style="background:var(--c1)"></i>पढ़े</span>
+            <span><i class="sw sw-dash"></i>लक्ष्य</span>
+          </div>
+        </div>
+        <div id="chWeek" class="chart"></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-h">
+          <div>
+            <h2>विषयवार समय</h2>
+            <p class="ch-sub">इस हफ़्ते किस विषय में कितना समय गया</p>
+          </div>
+        </div>
+        <div id="chSubject" class="chart"></div>
+      </div>
+    </section>
+
+    <!-- ROW: ring + subjects progress -->
+    <section class="grid-3">
+      <div class="card chart-card">
+        <div class="card-h">
+          <div>
+            <h2>दिन का डिसिप्लिन</h2>
+            <p class="ch-sub">पढ़ाई / कॉलेज / नींद / खेल</p>
+          </div>
+        </div>
+        <div id="chRing" class="chart"></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-h">
+          <div>
+            <h2>विषय की प्रगति</h2>
+            <p class="ch-sub">पूरी पाठ्यक्रम में कितना हुआ</p>
+          </div>
+        </div>
+        <div id="chProg" class="chart"></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-h">
+          <div>
+            <h2>मौसम व फसल</h2>
+            <p class="ch-sub">इस महीने क्या करना है</p>
+          </div>
+        </div>
+        <div id="chSeason" class="chart"></div>
+      </div>
+    </section>
+
+    <!-- TABLE -->
+    <section class="card table-card">
+      <div class="card-h">
+        <div>
+          <h2>पढ़ाई का रिकॉर्ड</h2>
+          <p class="ch-sub">हर सेशन दर्ज करो — यही आपकी असली ताकत है</p>
+        </div>
+        <div class="tbl-tools">
+          <input class="inp" id="search" type="search" placeholder="🔍 खोजें…">
+          <select class="inp" id="fSubject"><option value="">सभी विषय</option></select>
+          <select class="inp" id="fType"><option value="">सभी प्रकार</option></select>
+          <select class="inp" id="fStatus"><option value="">स्थिति</option><option>पूरा</option><option>चल रहा</option><option>बाकी</option></select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl" id="tbl">
+          <thead>
+            <tr>
+              <th class="srt" data-k="date">तारीख</th>
+              <th class="srt" data-k="subject">विषय</th>
+              <th class="srt" data-k="type">प्रकार</th>
+              <th class="srt num" data-k="hours">समय</th>
+              <th class="srt" data-k="mood">मनोदशा</th>
+              <th class="srt" data-k="status">स्थिति</th>
+              <th class="srt" data-k="note">टिप्पणी</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="tbl-foot"><span id="tblCount"></span><span id="tblSum"></span></div>
+    </section>
+
+    <!-- WEEK PLANNER -->
+    <section class="card">
+      <div class="card-h">
+        <div>
+          <h2>साप्ताहिक प्लानर</h2>
+          <p class="ch-sub">काम को छोटे हिस्सों में बाँटो — यही जादू है</p>
+        </div>
+        <div class="seg small" id="planSeg">
+          <button class="seg-b on" data-plan="all">सब</button>
+          <button class="seg-b" data-plan="study">पढ़ाई</button>
+          <button class="seg-b" data-plan="college">कॉलेज</button>
+          <button class="seg-b" data-plan="self">स्वयं</button>
+        </div>
+      </div>
+      <div class="planner" id="planner"></div>
+    </section>
+
+    <footer class="foot">
+      <span>खेती बुद्धि · Madan Singh Bhati · B.Sc. Agriculture, BAYTU</span>
+      <span>लक्ष्य: Agri Supervisor · परीक्षा डिसम्बर 2027</span>
+    </footer>
+  </main>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-bx">
+    <div class="modal-h">
+      <h3 id="mTitle">नया काम जोड़ें</h3>
+      <button class="x" id="mClose">✕</button>
+    </div>
+    <div class="modal-b">
+      <label>क्या करना है?
+        <input class="inp full" id="mTask" placeholder="जैसे: पाठ 5 — वानस्पतिकी के नोट्स पढ़ना">
+      </label>
+      <div class="two">
+        <label>विषय
+          <select class="inp full" id="mSubject"></select>
+        </label>
+        <label>प्रकार
+          <select class="inp full" id="mType">
+            <option>पढ़ाई</option><option>कॉलेज</option><option>स्वयं</option><option>नींद</option><option>खेल</option>
+          </select>
+        </label>
+      </div>
+      <div class="two">
+        <label>दिन
+          <select class="inp full" id="mDay"></select>
+        </label>
+        <label>समय (घंटे)
+          <input class="inp full" id="mHours" type="number" min="0.5" step="0.5" value="1.5">
+        </label>
+      </div>
+      <label>टिप्पणी
+        <input class="inp full" id="mNote" placeholder="वैकल्पिक">
+      </label>
+    </div>
+    <div class="modal-f">
+      <button class="btn ghost" id="mCancel">रद्द</button>
+      <button class="btn" id="mSave">जोड़ें</button>
+    </div>
+  </div>
+</div>
+
+<div class="tip-pop" id="tip"></div>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
+</script>
+</body>
+</html>
