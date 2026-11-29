@@ -150,6 +150,14 @@ html[data-theme="dark"] .seg-b.on{color:var(--c1)}
   color:var(--tx2);font-size:16px;line-height:1;transition:.2s}
 .dp-b:hover{background:var(--card);color:var(--c1)}
 #rangeLbl{padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.btn-game{padding:8px 15px;border-radius:var(--r3);background:linear-gradient(135deg,#E8501E,#F2A10F);color:#fff;
+  font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(232,80,30,.28);transition:transform .15s,box-shadow .15s}
+.btn-game:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(232,80,30,.38)}
+.game-link{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;padding:9px;
+  border-radius:var(--r3);background:linear-gradient(135deg,#E8501E,#F2A10F);color:#fff;font-weight:700;text-decoration:none}
+.game-link small{font-weight:600;opacity:.9;font-size:11px}
+@media(max-width:520px){.top-r .btn-add,.top-r .btn-game{flex:1;justify-content:center;text-align:center;white-space:nowrap}}
 .btn-add{padding:8px 15px;border:0;border-radius:var(--r3);background:linear-gradient(135deg,var(--c1),var(--c1d));
   color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;box-shadow:0 3px 10px rgba(76,154,42,.28);transition:.22s}
 .btn-add:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(76,154,42,.36)}
@@ -449,6 +457,7 @@ html[data-theme="dark"] .tip-pop{background:#E8F0E2;color:#11180F}
     </div>
 
     <div class="side-foot">
+      <a class="game-link" href="game.html">🎮 किसान दौड़ <small>· ब्रेक गेम</small></a>
       <button class="theme-btn" id="themeBtn">
         <span class="ico" id="themeIco">🌙</span><span id="themeTxt">डार्क मोड</span>
       </button>
@@ -478,6 +487,7 @@ html[data-theme="dark"] .tip-pop{background:#E8F0E2;color:#11180F}
           <button class="dp-b" id="nextW" title="अगला सप्ताह">›</button>
         </div>
         <button class="btn-add" id="addBtn">+ काम जोड़ें</button>
+        <a class="btn-game" href="game.html" title="पढ़ाई के बाद 10 मिनट का ब्रेक">🎮 किसान दौड़</a>
       </div>
     </header>
 
@@ -1551,5 +1561,5 @@ addEventListener('resize', ()=>{ clearTimeout(rt); rt=setTimeout(()=>{
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
   }
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6207d3f1cdb91b2',t:'MTc5NTk0MzUzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6207d3f1cdb91b2',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
